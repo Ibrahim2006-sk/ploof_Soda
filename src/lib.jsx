@@ -12,18 +12,55 @@ export async function api(path, { method = 'GET', body, key } = {}) {
 
 // Synthesised "pssht" so there is no audio file to ship.
 let ac;
+let unlockBound = false;
+
+function getAudioContext() {
+  if (!ac) ac = new AudioContext();
+  return ac;
+}
+
+export function unlockAudio() {
+  try {
+    const ctx = getAudioContext();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (unlockBound) return;
+    unlockBound = true;
+    const resume = () => {
+      try {
+        if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+      } catch { /* ignore */ }
+      if (ac && ac.state === 'running') {
+        ['pointerdown', 'touchstart', 'keydown'].forEach((ev) => removeEventListener(ev, resume));
+      }
+    };
+    ['pointerdown', 'touchstart', 'keydown'].forEach((ev) => addEventListener(ev, resume, { passive: true }));
+  } catch { /* audio is a bonus */ }
+}
+
+function playPop(ctx) {
+  const t = ctx.currentTime, len = ctx.sampleRate * 0.9, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (i < 900 ? 1 : 0.35 * Math.pow(1 - i / len, 2) * (Math.random() > 0.4 ? 1 : 0.2));
+  const src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 2600; g.gain.value = 0.5;
+  src.connect(hp).connect(g).connect(ctx.destination); src.start(t);
+  const o = ctx.createOscillator(), og = ctx.createGain();
+  o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.12);
+  og.gain.setValueAtTime(0.5, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+  o.connect(og).connect(ctx.destination); o.start(t); o.stop(t + 0.15);
+}
+
 export function pop() {
   try {
-    ac ||= new AudioContext(); ac.resume();
-    const t = ac.currentTime, len = ac.sampleRate * 0.9, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (i < 900 ? 1 : 0.35 * Math.pow(1 - i / len, 2) * (Math.random() > 0.4 ? 1 : 0.2));
-    const src = ac.createBufferSource(), hp = ac.createBiquadFilter(), g = ac.createGain();
-    src.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 2600; g.gain.value = 0.5;
-    src.connect(hp).connect(g).connect(ac.destination); src.start(t);
-    const o = ac.createOscillator(), og = ac.createGain();
-    o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.12);
-    og.gain.setValueAtTime(0.5, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-    o.connect(og).connect(ac.destination); o.start(t); o.stop(t + 0.15);
+    const ctx = getAudioContext();
+    if (ctx.state === 'running') {
+      playPop(ctx);
+      return;
+    }
+    const calledAt = Date.now();
+    ctx.resume().then(() => {
+      // Avoid playing a stale intro pop long after the animation if autoplay was blocked.
+      if (ctx.state === 'running' && Date.now() - calledAt < 1000) playPop(ctx);
+    }).catch(() => {});
   } catch { /* audio is a bonus */ }
 }
 

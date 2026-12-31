@@ -92,13 +92,26 @@ section{scroll-margin-top:90px}
 .pack-foot strong{font:1.8rem var(--display)}
 .pack-foot s{opacity:.45}
 
-.ring{position:relative;height:100svh;min-height:640px;overflow:hidden;color:var(--cream)}
-.ring .big{position:relative;z-index:1;padding-top:96px;font-size:clamp(2.6rem,6vw,5.5rem)}
-.ring-canvas{position:absolute;inset:auto 0 70px;width:100%;height:calc(100% - 370px);min-height:260px;touch-action:pan-y;cursor:grab}
-.ring-ui{position:absolute;bottom:20px;left:50%;translate:-50% 0;display:flex;align-items:center;gap:18px}
-.ring-ui button{width:48px;height:48px;border-radius:50%;background:var(--cream);color:var(--ink);font-size:1.3rem}
-.ring-ui p{width:210px;text-align:center}
-.ring-ui b{display:block;font:1.3rem var(--display)}
+.ring{position:relative;height:100svh;min-height:660px;overflow:hidden;color:var(--cream);scroll-margin-top:0}
+.ring-glow{position:absolute;inset:0;z-index:0;pointer-events:none;transition:background .7s ease;mix-blend-mode:screen}
+.ring-head{position:relative;z-index:2;padding:90px 20px 0;text-align:center;pointer-events:none}
+.ring-kicker{display:inline-block;padding:5px 14px;margin-bottom:8px;border-radius:99px;background:rgb(255 244 224/.16);backdrop-filter:blur(8px);border:1px solid rgb(255 244 224/.28);font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.ring .big{font-size:clamp(2rem,4.5vw,3.6rem);margin:0;text-shadow:0 8px 30px rgb(43 17 69/.35)}
+.ring-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;touch-action:pan-y;cursor:grab}
+.ring-canvas:active{cursor:grabbing}
+.ring-ui{position:absolute;z-index:2;bottom:22px;left:50%;translate:-50% 0;display:flex;align-items:center;gap:16px;padding:10px 14px;border-radius:99px;background:rgb(43 17 69/.34);backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgb(255 244 224/.22);box-shadow:0 14px 36px rgb(15 6 28/.3)}
+.ring-arrow{width:44px;height:44px;flex:none;border-radius:50%;background:var(--cream);color:var(--ink);font-size:1.2rem;transition:transform .25s cubic-bezier(.3,2,.5,1)}
+.ring-arrow:hover{transform:scale(1.1)}
+.ring-arrow:active{transform:scale(.95)}
+.ring-meta{width:min(250px,54vw);text-align:center}
+.ring-caption{animation:ringFade .35s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes ringFade{from{opacity:0;transform:translateY(6px)}}
+.ring-meta b{display:block;font:1.35rem/1.05 var(--display)}
+.ring-meta span{display:block;font-size:.8rem;opacity:.82;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ring-dots{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:8px}
+.ring-dots button{width:8px;height:8px;border-radius:99px;background:rgb(255 244 224/.38);transition:width .35s cubic-bezier(.2,1.4,.4,1),background .3s}
+.ring-dots button:hover{background:rgb(255 244 224/.75)}
+.ring-dots button.on{width:26px;background:var(--cream)}
 
 .bento{display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:auto auto;gap:16px}
 .tile{border-radius:30px;padding:28px;text-align:left;overflow:hidden;min-width:0}

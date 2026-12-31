@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import Stage from '../three/Stage.jsx';
 import Sky from '../three/Sky.jsx';
 import { makeCan, labelTexture } from '../three/models.js';
-import { pop } from '../lib.jsx';
+import { pop, unlockAudio } from '../lib.jsx';
 import { FLAVOURS } from '../../shared.js';
 
 function makeSpriteTexture(type) {
@@ -282,12 +282,13 @@ export default function Hero() {
     };
 
     // Choreographed intro on page load (spin from back -> tilt forward -> crack & fizz -> tilt back -> showcase)
+    unlockAudio();
     if (!reduced) {
       const intro = gsap.timeline();
       activeTl = intro;
       intro.fromTo(anim, { liftY: -4.2 }, { liftY: 0, duration: 1.05, ease: 'back.out(1.05)' }, 0);
       intro.to(anim, { introSpin: 0, duration: 1.2, ease: 'power3.out' }, 0);
-      addCrackPhase(intro, 1.08, true);
+      addCrackPhase(intro, 1.08, false);
     }
 
     let sprayAcc = 0;
